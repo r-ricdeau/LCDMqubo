@@ -1,0 +1,11 @@
+d_chaos[*d_depth * *d_lag + blockIdx.x + (threadIdx.x + N_THREADS * k) * INTER_BANDIT_INTERVAL]
+->
+d_chaos[*d_depth * *d_lang * BIT_PER_LCDM + (threadIdx.x + N_THREADS * k) * *d_lag]
+
+spin index: blockIdx.x * N_THREADS + threadIdx.x.これのkビット目に値が入っている
+spin number: threadIdx.x + N_THREADS * k
+
+BIT_PER_LCDMがmとすると，m連続して時系列を読まないといけない
+スピン間は，INTER_BANDIT_INTERVALずらしで読んでいた．厳密にはスピン間に相関がある．このあたり，ひょっとするとG11などで影響している可能性はある．が，ICPPの場合ここを詰めても仕方がない．
+
+スピンに注目すると，BIT_PER_LCDMごとに読むようにすれば良い．INTER_BANDIT_INTERVAL=*d_lagとしてしまい．
